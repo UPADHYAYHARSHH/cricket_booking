@@ -1,3 +1,5 @@
+import utils.transport
+import utils.session
 lines = open('lib/user_booking/presentation/widgets/slot_selection_widgets.dart', 'r', encoding='utf-8').readlines()
 
 # delete 2276 to 2440 (0-indexed)
