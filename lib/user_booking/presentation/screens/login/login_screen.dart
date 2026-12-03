@@ -108,31 +108,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                   child: Column(
                     children: [
-                      /// Turf Image
-                      Container(
-                        height: isDesktop ? 220 : 160,
-                        decoration: BoxDecoration(
+                      /// User hero banner
+                      SizedBox(
+                        height: isDesktop ? 240 : 220,
+                        child: ClipRRect(
                           borderRadius: BorderRadius.circular(16),
-                          image: const DecorationImage(
-                            image: AssetImage("assets/images/login_bg.png"),
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        child: Align(
-                          alignment: Alignment.bottomLeft,
-                          child: Container(
-                            margin: const EdgeInsets.all(12),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.orange,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: const AppText(
-                              text: "PREMIUM TURFS",
-                              size: 10,
-                              weight: FontWeight.w600,
-                              color: Colors.white,
+                          child: AspectRatio(
+                            aspectRatio: 935 / 1024,
+                            child: Image.asset(
+                              "assets/images/user_login_banner.webp",
+                              fit: BoxFit.cover,
                             ),
                           ),
                         ),

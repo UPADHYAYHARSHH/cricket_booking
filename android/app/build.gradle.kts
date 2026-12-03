@@ -40,7 +40,7 @@ android {
         applicationId = "com.slottix.booking"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        versionCode = 5
+        versionCode = 11
         versionName = flutter.versionName
     }
 

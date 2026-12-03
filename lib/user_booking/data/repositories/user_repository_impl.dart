@@ -61,8 +61,8 @@ class UserRepositoryImpl implements UserRepository {
       data['photo_url'] = photoUrl;
     }
 
-    if (username != null) {
-      data['username'] = username;
+    if (username != null && username.trim().isNotEmpty) {
+      data['username'] = username.trim();
     }
 
     // Try direct upsert first (works with RLS disabled for Firebase Auth)
@@ -81,18 +81,25 @@ class UserRepositoryImpl implements UserRepository {
         'p_name': name,
         'p_email': user.email ?? '',
         'p_gender': gender,
-        'p_dob': dob?.toIso8601String() ?? '',
-        'p_username': username ?? '',
-        if (photoUrl != null) 'p_photo_url': photoUrl,
+        'p_dob': dob?.toIso8601String(),
+        'p_username': (username != null && username.trim().isNotEmpty)
+            ? username.trim()
+            : null,
+        'p_photo_url': photoUrl,
       });
 
       return;
     } catch (rpcError) {
       debugPrint("[USER_REPO] RPC upsert_user_profile failed: $rpcError");
-      // If the RPC function doesn't exist, throw a clear actionable error
+      final errorStr = rpcError.toString();
+      if (errorStr.contains('PGRST202') || errorStr.contains('PGRST203')) {
+        throw Exception(
+          "The updated upsert_user_profile database function is missing or ambiguous. "
+          "Please run the SQL in supabase/update_upsert_profile_rpc.sql in your Supabase SQL Editor to support photo updates.",
+        );
+      }
       throw Exception(
-        "The updated upsert_user_profile database function is missing. "
-        "Please run the SQL in supabase/update_upsert_profile_rpc.sql in your Supabase SQL Editor to support photo updates.",
+        "Failed to save profile: $rpcError",
       );
     }
   }
