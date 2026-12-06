@@ -87,7 +87,7 @@ class _SplashScreenState extends State<SplashScreen> {
         },
         child: SlottixSplash(
           variant: SplashVariant.user,
-          sound: SplashSound.classicCourt,
+          sound: SplashSound.none,
           onReady: _onReady,
           onDone: _onDone,
         ),
