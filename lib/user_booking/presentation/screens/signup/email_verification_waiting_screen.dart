@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:turfpro/user_booking/presentation/blocs/auth/auth_cubit.dart';
@@ -6,16 +7,68 @@ import 'package:turfpro/user_booking/constants/route_constants.dart';
 import 'package:turfpro/user_booking/constants/widgets/app_sizedBox.dart';
 import 'package:turfpro/user_booking/constants/widgets/app_text.dart';
 
-class EmailVerificationWaitingScreen extends StatelessWidget {
+class EmailVerificationWaitingScreen extends StatefulWidget {
   const EmailVerificationWaitingScreen({super.key});
+
+  @override
+  State<EmailVerificationWaitingScreen> createState() =>
+      _EmailVerificationWaitingScreenState();
+}
+
+class _EmailVerificationWaitingScreenState
+    extends State<EmailVerificationWaitingScreen>
+    with WidgetsBindingObserver {
+  Timer? _pollTimer;
+  bool _isChecking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _startPolling();
+  }
+
+  void _startPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      _checkVerification();
+    });
+  }
+
+  Future<void> _checkVerification() async {
+    if (!mounted || _isChecking) return;
+    _isChecking = true;
+    try {
+      await context.read<AuthCubit>().checkSession();
+    } finally {
+      _isChecking = false;
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkVerification();
+    }
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final email = ModalRoute.of(context)?.settings.arguments as String? ?? "";
 
     return BlocListener<AuthCubit, AuthState>(
+      listenWhen: (previous, current) =>
+          ModalRoute.of(context)?.isCurrent == true,
       listener: (context, state) {
         if (state is AuthVerified) {
+          _pollTimer?.cancel();
           Navigator.pushReplacementNamed(
             context,
             AppRoutes.completeProfile,

@@ -55,8 +55,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (phone.isEmpty) {
         setState(() => phoneError = "Phone number is required");
         isValid = false;
-      } else if (phone.length != 10) {
-        setState(() => phoneError = "Enter a valid 10-digit number");
+      } else if (!RegExp(r'^[6-9]\d{9}$').hasMatch(phone)) {
+        setState(() => phoneError = "Enter a valid 10-digit number starting with 6-9");
         isValid = false;
       }
     }

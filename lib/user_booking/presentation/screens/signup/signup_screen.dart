@@ -67,6 +67,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
     final horizontalPadding = screenWidth > 600 ? screenWidth * .15 : 20.0;
 
     return BlocListener<AuthCubit, AuthState>(
+      listenWhen: (previous, current) =>
+          ModalRoute.of(context)?.isCurrent == true,
       listener: (context, state) {
         if (state is AuthSuccess || state is AuthProfileIncomplete) {
           Navigator.pushReplacementNamed(

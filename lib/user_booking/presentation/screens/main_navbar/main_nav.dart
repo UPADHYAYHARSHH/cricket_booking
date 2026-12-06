@@ -142,6 +142,8 @@ class _MainNavScreenState extends State<MainNavScreen> {
             },
           ),
           BlocListener<AuthCubit, AuthState>(
+            listenWhen: (previous, current) =>
+                ModalRoute.of(context)?.isCurrent == true,
             listener: (context, state) {
               if (state is AuthProfileIncomplete) {
                 Navigator.pushReplacementNamed(context, AppRoutes.completeProfile);

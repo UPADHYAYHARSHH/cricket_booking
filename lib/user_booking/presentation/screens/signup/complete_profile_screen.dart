@@ -74,9 +74,15 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     final horizontalPadding = screenWidth > 600 ? screenWidth * .15 : 20.0;
 
     return BlocListener<AuthCubit, AuthState>(
+      listenWhen: (previous, current) =>
+          ModalRoute.of(context)?.isCurrent == true,
       listener: (context, state) {
         if (state is AuthSuccess) {
-          Navigator.pushReplacementNamed(context, AppRoutes.nav);
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            AppRoutes.nav,
+            (route) => false,
+          );
         }
         if (state is AuthError) {
           ToastUtil.show(context,

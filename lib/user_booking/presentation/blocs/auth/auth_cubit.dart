@@ -203,13 +203,17 @@ class AuthCubit extends Cubit<AuthState> {
   Future<void> checkSession() async {
     final user = fb.FirebaseAuth.instance.currentUser;
     if (user != null) {
-      await user.reload(); // Refresh the user data from Firebase
-      final updatedUser = fb.FirebaseAuth.instance.currentUser;
-      if (updatedUser != null && updatedUser.emailVerified) {
-        debugPrint("DEBUG: [AuthCubit] User verified after reload.");
-        emit(AuthVerified());
-      } else {
-        debugPrint("DEBUG: [AuthCubit] User still not verified.");
+      try {
+        await user.reload(); // Refresh the user data from Firebase
+        final updatedUser = fb.FirebaseAuth.instance.currentUser;
+        if (updatedUser != null && updatedUser.emailVerified) {
+          debugPrint("DEBUG: [AuthCubit] User verified after reload.");
+          emit(AuthVerified());
+        } else {
+          debugPrint("DEBUG: [AuthCubit] User still not verified.");
+        }
+      } catch (e) {
+        debugPrint("DEBUG: [AuthCubit] checkSession reload error: $e");
       }
     }
   }
