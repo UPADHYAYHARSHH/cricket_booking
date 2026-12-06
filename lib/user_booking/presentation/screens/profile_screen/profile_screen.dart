@@ -480,26 +480,6 @@ class ProfileScreen extends StatelessWidget {
         //     }
         //   },
         _MenuItem(
-          icon: HugeIcons.strokeRoundedCoins01,
-          label: "${AppConstants.coinName} & Wallet",
-          subtitle: "Balance, coin history & rules",
-          iconBg: Colors.amber.withValues(alpha: isDark ? 0.2 : 0.1),
-          iconColor: isDark ? Colors.amberAccent : Colors.amber.shade800,
-          isLogout: false,
-          onTap: () async {
-            HapticFeedback.lightImpact();
-            await Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const WalletCoinHistoryScreen(),
-              ),
-            );
-            if (context.mounted) {
-              context.read<ProfileCubit>().loadProfile();
-            }
-          },
-        ),
-        _MenuItem(
           icon: HugeIcons.strokeRoundedCalendarRemove01,
           label: "Cancellation History & Policy",
           subtitle: "Past cancellations & refund tiers",

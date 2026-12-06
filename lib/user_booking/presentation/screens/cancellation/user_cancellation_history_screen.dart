@@ -5,7 +5,6 @@ import 'package:turfpro/common/constants/app_constants.dart';
 import 'package:turfpro/common/services/remote_config_service.dart';
 import 'package:turfpro/user_booking/data/repositories/payment_repository.dart';
 import 'package:turfpro/user_booking/di/get_it/get_it.dart';
-import 'package:turfpro/user_booking/presentation/screens/cancellation/wallet_coin_history_screen.dart';
 
 class UserCancellationHistoryScreen extends StatefulWidget {
   const UserCancellationHistoryScreen({super.key});
@@ -96,20 +95,6 @@ class _UserCancellationHistoryScreenState
             const Tab(text: 'Policy & Rules'),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: 'View ${AppConstants.coinName}',
-            icon: const Icon(Icons.monetization_on_rounded, color: Colors.amberAccent),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const WalletCoinHistoryScreen(),
-                ),
-              );
-            },
-          ),
-        ],
       ),
       body: TabBarView(
         controller: _tabController,

@@ -85,20 +85,6 @@ class _WalletCoinHistoryScreenState extends State<WalletCoinHistoryScreen> {
           '${AppConstants.coinName} Wallet',
           style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Cancellation History',
-            icon: const Icon(Icons.history_rounded, color: Colors.white),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const UserCancellationHistoryScreen(),
-                ),
-              );
-            },
-          ),
-        ],
       ),
       body: _isLoading
           ? const Center(
