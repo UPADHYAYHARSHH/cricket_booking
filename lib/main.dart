@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:turfpro/common/services/notification_service.dart';
 import 'package:turfpro/firebase_options.dart';
 import 'package:turfpro/user_booking/di/get_it/get_it.dart' as di;
@@ -47,7 +48,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:turfpro/common/services/remote_config_service.dart';
 import 'package:turfpro/common/screens/maintenance_screen.dart';
 import 'package:turfpro/user_booking/presentation/screens/splash/app_status_screens.dart';
 
@@ -81,10 +81,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('Booking App - Background message: ${message.messageId}');
 }
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  debugPrint("DEBUG: [Main] App starting. Full URL: ${Uri.base}");
-
+Future<void> _initTimezone() async {
   initializeTimeZones();
   try {
     final timeZoneInfo = await FlutterTimezone.getLocalTimezone();
@@ -98,55 +95,9 @@ void main() async {
       debugPrint("DEBUG: [Main] Fallback timezone set to Asia/Kolkata");
     } catch (_) {}
   }
-  
-  // Silent OTA updates
-  ShorebirdService.checkForUpdates();
+}
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-  
-  // Initialize Cashfree Service
-  CashfreeService().init();
-  LiveActivityService().init();
-
-  // Set background message handler
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
-  // Initialize Remote Config
-  await RemoteConfigService().initialize();
-
-  // Pass all uncaught "fatal" errors from the framework to Crashlytics
-  if (!kIsWeb) {
-    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
-
-    // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
-  }
-
-  Bloc.observer = AppBlocObserver();
-
-  await Supabase.initialize(
-    url: const String.fromEnvironment(
-      'SUPABASE_URL',
-      defaultValue: 'https://qcybnzopffyzmpiaxwbc.supabase.co',
-    ),
-    anonKey: const String.fromEnvironment(
-      'SUPABASE_ANON_KEY',
-      defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjeWJuem9wZmZ5em1waWF4d2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxMDYyNzMsImV4cCI6MjA4OTY4MjI3M30.cRnvZzQhbwI26PhRkdjnptVa5yiWo6oBIGZlZU7JEgg',
-    ),
-  );
-  debugPrint("DEBUG: [Main] Supabase Initialized.");
-  await NotificationService.initialize();
-  SystemChrome.setPreferredOrientations(
-    [
-      DeviceOrientation.portraitUp,
-    ],
-  );
-
+Future<void> _initHive() async {
   if (kIsWeb) {
     debugPrint("DEBUG: [Main] Initializing Hive for Web.");
     await Hive.initFlutter();
@@ -156,14 +107,42 @@ void main() async {
         await path_provider.getApplicationDocumentsDirectory();
     Hive.init(appDocumentDir.path);
   }
-
-  // Open settings box for Theme persistence
   await Hive.openBox('settings');
+}
 
-  debugPrint("DEBUG: [Main] Initializing DI.");
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  debugPrint("DEBUG: [Main] App starting. Full URL: ${Uri.base}");
+
+  Bloc.observer = AppBlocObserver();
+
+  // Initialize only core local/SDK dependencies in parallel so splash renders immediately
+  await Future.wait([
+    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+    Supabase.initialize(
+      url: const String.fromEnvironment(
+        'SUPABASE_URL',
+        defaultValue: 'https://qcybnzopffyzmpiaxwbc.supabase.co',
+      ),
+      anonKey: const String.fromEnvironment(
+        'SUPABASE_ANON_KEY',
+        defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjeWJuem9wZmZ5em1waWF4d2JjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQxMDYyNzMsImV4cCI6MjA4OTY4MjI3M30.cRnvZzQhbwI26PhRkdjnptVa5yiWo6oBIGZlZU7JEgg',
+      ),
+    ),
+    _initHive(),
+  ]);
+
+  if (!kIsWeb) {
+    FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+  }
+
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
   await di.init();
-  debugPrint("DEBUG: [Main] Initializing DeepLinkService.");
-  DeepLinkService().init();
 
   runApp(
     MultiBlocProvider(
@@ -303,4 +282,15 @@ void main() async {
       ),
     ),
   );
+
+  // Defer non-UI initializations until after splash mounts
+  unawaited(
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+  );
+  unawaited(_initTimezone());
+  unawaited(NotificationService.initialize());
+  ShorebirdService.checkForUpdates();
+  CashfreeService().init();
+  LiveActivityService().init();
+  DeepLinkService().init();
 }

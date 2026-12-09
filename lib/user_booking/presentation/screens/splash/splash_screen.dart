@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:turfpro/splash/slottix_splash.dart';
+import 'package:turfpro/common/services/remote_config_service.dart';
 import 'package:turfpro/user_booking/constants/route_constants.dart';
 import 'package:turfpro/user_booking/di/get_it/get_it.dart';
 import 'package:turfpro/common/screens/maintenance_screen.dart';
@@ -26,6 +27,10 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _onReady() async {
+    await RemoteConfigService()
+        .initialize()
+        .timeout(const Duration(seconds: 4), onTimeout: () {});
+    if (!mounted) return;
     _splashCubit.checkStatus();
 
     // If already resolved to a final state
